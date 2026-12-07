@@ -58,6 +58,7 @@ function renderNotes() {
             <div class="empty-state">
                 <h2>No notes yet</h2>
                 <p>Create your first note to get stated!</p>
+                <br>
                 <button id="add-note-btn" onclick="openNoteDialog()">+ Add Your First Note</button>
             </div>
         `
