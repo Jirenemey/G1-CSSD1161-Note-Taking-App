@@ -1,4 +1,5 @@
 let notes = []
+let editingNoteId = null
 
 function loadNotes() {
     const savedNotes = localStorage.getItem('quickNotes');
@@ -11,12 +12,25 @@ function saveNote(event) {
     const title = document.getElementById('noteTitle').value.trim();
     const content = document.getElementById('noteContent').value.trim();
 
-    notes.unshift({
+    if (editingNoteId) {
+        // Update existing note
+        const noteIndex = notes.findIndex(note => note.id === editingNoteId)
+        notes[noteIndex] = {
+            ...notes[noteIndex],
+            title: title,
+            content: content
+        }
+    }
+    else {
+        // Add new note
+        notes.unshift({
         id: generateId(),
         title: title,
         content: content
-    })
+        })
+    }
 
+    closeNoteDialog()
     saveNotes()
     renderNotes()
 }
@@ -66,10 +80,26 @@ function renderNotes() {
         `).join("");
 }
 
-function openNoteDialog() {
+function openNoteDialog(noteId = null) {
     const dialog = document.getElementById('noteDialog');
     const titleInput = document.getElementById('noteTitle');
     const contentInput = document.getElementById('noteContent');
+
+    if(noteId) {
+        // Edit mode
+        const noteToEdit = notes.find(note => note.id === noteId)
+        editingNoteId = noteId
+        document.getElementById('dialogTitle').textContent = 'Edit Note'
+        titleInput.value = noteToEdit.title
+        contentInput.value = noteToEdit.content
+    }
+    else {
+        // Add mode
+        editingNoteId = null
+        document.getElementById('dialogTitle').textContent = 'Add New Note'
+        titleInput.value = ''
+        contentInput.value = ''
+    }
     dialog.showModal(); // Showing the dialog 
     titleInput.focus(); // Focus on the title input field
 }
@@ -78,11 +108,26 @@ function closeNoteDialog() {
     document.getElementById('noteDialog').close();
 }
 
+function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-mode');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    document.getElementById('themeToggleBtn').textContent = isLight ? '🌙' : '☀️'
+}
+
+function applyStoredTheme() {
+    if (localStorage.getItem('theme') === 'light') {
+        document.body.classList.add('light-mode');
+        document.getElementById('themeToggleBtn').textContent = '🌙';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+    applyStoredTheme()
     notes = loadNotes()
     renderNotes()
 
     document.getElementById('noteForm').addEventListener('submit', saveNote);
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme)
 
     document.getElementById('noteDialog').addEventListener('click', function() {
         if (event.target === this) {
