@@ -11,19 +11,21 @@ function saveNote(event) {
 
     const title = document.getElementById('noteTitle').value.trim();
     const content = document.getElementById('noteContent').value.trim();
+    const dueDate = document.getElementById('noteDueDate').value;
 
     if (editingNoteId) {
-        // Update existing note
-        const noteIndex = notes.findIndex(note => note.id === editingNoteId)
-        notes[noteIndex] = {
-            ...notes[noteIndex],
-            title: title,
-            content: content
-        }
+    const noteIndex = notes.findIndex(
+        note => note.id === editingNoteId );
+
+    notes[noteIndex] = {
+        ...notes[noteIndex],
+        title: title,
+        content: content,
+        dueDate: dueDate,
+        reminded: false }
     }
     else {
-        // Add new note
-        notes.unshift({
+    notes.unshift({
         id: generateId(),
         title: title,
         content: content,
@@ -31,8 +33,10 @@ function saveNote(event) {
         time: new Date().toLocaleTimeString("en-US", {
             hour: "numeric",
             minute: "2-digit"
-        })
-        })
+        }),
+        dueDate: dueDate,
+        reminded: false
+     })
     }
 
     closeNoteDialog()
@@ -74,6 +78,11 @@ function renderNotes() {
         <div class="note-card">
             <h3 class="note-title">${note.title}</h3>
             <p class="note-content">${note.content}</p>
+            ${note.dueDate ? `
+            <p class="note-reminder">
+            🔔 Due: ${new Date(note.dueDate).toLocaleString()}
+            </p>
+            ` : ""}
             <p class="note-date">📅 ${note.date || ""} 🕒 ${(note.time || "").replace(/:\d{2}(?=\s|$)/g, "")}</p>
             <div class="note-actions">
                 <button class="edit-btn" onclick="openNoteDialog('${note.id}')" title="Edit Note">
@@ -99,6 +108,8 @@ function openNoteDialog(noteId = null) {
         document.getElementById('dialogTitle').textContent = 'Edit Note'
         titleInput.value = noteToEdit.title
         contentInput.value = noteToEdit.content
+        document.getElementById('noteDueDate').value =
+        noteToEdit.dueDate || '';
     }
     else {
         // Add mode
@@ -106,6 +117,7 @@ function openNoteDialog(noteId = null) {
         document.getElementById('dialogTitle').textContent = 'Add New Note'
         titleInput.value = ''
         contentInput.value = ''
+        document.getElementById('noteDueDate').value = '';
     }
     dialog.showModal(); // Showing the dialog 
     titleInput.focus(); // Focus on the title input field
@@ -160,3 +172,21 @@ searchInput.addEventListener("input", function () {
         }
     });
 });
+function checkReminders() {
+    const now = new Date();
+
+    notes.forEach(function(note) {
+        if (
+            note.dueDate &&
+            new Date(note.dueDate) <= now &&
+            !note.reminded
+        ) {
+            note.reminded = true;
+            saveNotes();
+
+            alert("🔔 Reminder: " + note.title + " is due!");
+        }
+    });
+}
+
+setInterval(checkReminders, 1000);
