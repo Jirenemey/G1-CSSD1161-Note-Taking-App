@@ -491,3 +491,24 @@ header > div:not(.search-container) {
     background: #ef4444;
     color: white;
 }
+.note-card .note-date {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+    text-align: left;
+    position: absolute;
+    bottom: 25px;
+    left: 24px;
+    right: 110px;
+}
+.note-card::after {
+    content: "";
+    position: absolute;
+    bottom: 65px;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    background-color: rgba(128, 128, 128, 0.3);
+}

@@ -26,7 +26,12 @@ function saveNote(event) {
         notes.unshift({
         id: generateId(),
         title: title,
-        content: content
+        content: content,
+        date: new Date().toLocaleDateString(),
+        time: new Date().toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+        })
         })
     }
 
@@ -69,6 +74,7 @@ function renderNotes() {
         <div class="note-card">
             <h3 class="note-title">${note.title}</h3>
             <p class="note-content">${note.content}</p>
+            <p class="note-date">📅 ${note.date || ""} 🕒 ${(note.time || "").replace(/:\d{2}(?=\s|$)/g, "")}</p>
             <div class="note-actions">
                 <button class="edit-btn" onclick="openNoteDialog('${note.id}')" title="Edit Note">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="18px" width="18px" fill="#191b23"><path d="M4.5,15.5H5.56l7.81-7.81L12.31,6.63L4.5,14.44V15.5ZM3,17V13.81L13.38,3.44q0.23-0.23 0.5-0.33T14.43,3T15,3.1t0.5,0.33L16.56,4.5Q16.79,4.73 16.9,5T17,5.55q0,0.3-0.1,0.57t-0.33,0.5L6.19,17H3ZM15.5,5.56L14.44,4.5L15.5,5.56Zm-2.67,1.6L12.31,6.63l1.06,1.06L12.83,7.17Z"/></svg>
