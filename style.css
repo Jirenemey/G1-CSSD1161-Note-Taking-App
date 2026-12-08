@@ -512,3 +512,22 @@ header > div:not(.search-container) {
     height: 1px;
     background-color: rgba(128, 128, 128, 0.3);
 }
+#noteDueDate {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid gray;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+}
+
+.note-card .note-reminder {
+    font-size: 12px;
+    color: #eab308;
+    margin-top: 10px;
+    padding: 0;
+    white-space: normal;
+}
